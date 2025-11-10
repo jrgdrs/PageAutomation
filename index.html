@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Page Automation ROI Calculator</title>
+<style>
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: #f7f7f9;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+    }
+
+    .container {
+        display: flex;
+        background: white;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .left-panel {
+        background-color: #f3f2f7;
+        padding: 30px;
+        width: 280px;
+    }
+
+    .left-panel h2 {
+        color: #24c;
+        margin-bottom: 25px;
+    }
+
+    .left-panel label {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: 600;
+    }
+
+    .left-panel input[type="number"] {
+        width: 100%;
+        padding: 10px;
+        margin-bottom: 18px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        font-size: 15px;
+    }
+
+    .left-panel input[type="range"] {
+        width: 100%;
+        margin-top: 10px;
+    }
+
+    .left-panel p {
+        margin-top: -8px;
+        font-size: 14px;
+        color: #555;
+    }
+
+    .right-panel {
+        background-color: #13a;
+        color: white;
+        padding: 30px;
+        width: 360px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-around;
+    }
+
+    .result-item {
+        border-top: 1px solid rgba(255,255,255,0.4);
+        padding-top: 18px;
+        margin-top: 18px;
+    }
+
+    .result-item:first-child {
+        border-top: none;
+        margin-top: 0;
+        padding-top: 0;
+    }
+
+    .value {
+        font-size: 24px;
+        font-weight: bold;
+    }
+
+    .label {
+        font-size: 14px;
+        margin-top: 4px;
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <div class="left-panel">
+        <h2>Page Automation<br/>ROI Calculator</h2>
+
+        <label>Average number of print pages processed daily</label>
+        <input type="number" id="docsPerDay" value="150">
+
+        <label>Number of employees paginating manually</label>
+        <input type="number" id="numEmployees" value="15">
+
+        <label>Time required to process one page (in minutes)</label>
+        <input type="number" id="timePerDoc" value="25">
+
+        <label>Automation factor ⇒ <span id="autoValue">70</span>%</label>
+        <input type="range" id="automation" value="70" min="0" max="100" step="1">
+    </div>
+
+    <div class="right-panel">
+        <div class="result-item">
+            <div class="value" id="docsPerEmp">10.00</div>
+            <div class="label">Number of pages per employee per day</div>
+        </div>
+
+        <div class="result-item">
+            <div class="value" id="percentDay">52.08%</div>
+            <div class="label">Percentage of day spent on manual pagination (per employee)</div>
+        </div>
+
+        <div class="result-item">
+            <div class="value" id="timeSavedDay">43 (Hrs)</div>
+            <div class="label">Time saved automating your pagination process (per day)</div>
+        </div>
+
+        <div class="result-item">
+            <div class="value" id="timeSavedYear">11567 (Hrs)</div>
+            <div class="label">Time saved automating your pagination process (per year)</div>
+        </div>
+
+        <div class="result-item">
+            <div class="value" id="freedEmployees">5.38</div>
+            <div class="label">Number of employees freed up to do more important tasks</div>
+        </div>
+    </div>
+</div>
+
+<script>
+function calculateROI() {
+    const docsPerDay = parseFloat(document.getElementById("docsPerDay").value) || 0;
+    const numEmployees = parseFloat(document.getElementById("numEmployees").value) || 1;
+    const timePerDoc = parseFloat(document.getElementById("timePerDoc").value) || 0;
+    const automation = parseFloat(document.getElementById("automation").value) || 0;
+    const autoValue = document.getElementById("autoValue");
+    autoValue.textContent = automation;
+
+    const docsPerEmp = docsPerDay / numEmployees;
+    const totalMinutes = docsPerEmp * timePerDoc;
+    const percentDay = (totalMinutes / 480) * 100; // 8 hours = 480 min
+    const totalDailyMinutes = docsPerDay * timePerDoc;
+    const savedMinutes = totalDailyMinutes * (automation / 100);
+    const savedHoursPerDay = savedMinutes / 60;
+    const savedHoursPerYear = savedHoursPerDay * 270; // workdays per year
+    const freedEmployees = (numEmployees * automation) / 100;
+
+    document.getElementById("docsPerEmp").textContent = docsPerEmp.toFixed(2);
+    document.getElementById("percentDay").textContent = percentDay.toFixed(2) + "%";
+    document.getElementById("timeSavedDay").textContent = savedHoursPerDay.toFixed(0) + " (Hrs)";
+    document.getElementById("timeSavedYear").textContent = savedHoursPerYear.toFixed(0) + " (Hrs)";
+    document.getElementById("freedEmployees").textContent = freedEmployees.toFixed(2);
+}
+
+document.querySelectorAll("input").forEach(input => {
+    input.addEventListener("input", calculateROI);
+});
+
+calculateROI();
+</script>
+
+</body>
+</html>
